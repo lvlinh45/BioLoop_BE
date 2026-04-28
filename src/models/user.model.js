@@ -17,16 +17,48 @@ const UserSchema = new mongoose.Schema(
         "Please add a valid email",
       ],
     },
-    role: {
+    phone: {
       type: String,
-      enum: ["user", "admin"],
-      default: "user",
+      unique: true,
     },
     password: {
       type: String,
       required: [true, "Please add a password"],
       minlength: 6,
       select: false,
+    },
+    role: {
+      type: String,
+      enum: ["BUYER", "SELLER", "ADMIN", "LOGISTICS"],
+      default: "BUYER",
+    },
+    is_verified: {
+      type: Boolean,
+      default: false,
+    },
+    // Green Profile (KYC)
+    profile_company_name: String,
+    profile_tax_code: String,
+    profile_address: String,
+    profile_location: {
+      type: {
+        type: String,
+        enum: ["Point"],
+        default: "Point",
+      },
+      coordinates: {
+        type: [Number],
+        index: "2dsphere",
+      },
+    },
+    // Trust Metrics
+    credit_score: {
+      type: Number,
+      default: 5.0,
+    },
+    total_transactions: {
+      type: Number,
+      default: 0,
     },
     resetPasswordToken: String,
     resetPasswordExpire: Date,

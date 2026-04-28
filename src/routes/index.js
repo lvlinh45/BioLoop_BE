@@ -1,5 +1,11 @@
 import express from "express";
 import authRoutes from "./auth.routes.js";
+import categoryRoutes from "./category.routes.js";
+import postingRoutes from "./posting.routes.js";
+import offerRoutes from "./offer.routes.js";
+import orderRoutes from "./order.routes.js";
+import shipmentRoutes from "./shipment.routes.js";
+import disputeRoutes from "./dispute.routes.js";
 
 const router = express.Router();
 
@@ -8,5 +14,11 @@ router.get("/health", (req, res) => {
 });
 
 router.use("/auth", authRoutes);
+router.use("/categories", categoryRoutes);
+router.use("/postings", postingRoutes);
+router.use("/offers", offerRoutes);
+router.use("/orders", orderRoutes);
+router.use("/shipments", shipmentRoutes);
+router.use("/disputes", disputeRoutes);
 
 export default router;
