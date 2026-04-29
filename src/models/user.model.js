@@ -19,6 +19,7 @@ const UserSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
+      required: [true, "Please add a phone number"],
       unique: true,
     },
     password: {
@@ -36,9 +37,17 @@ const UserSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    entity_type: {
+      type: String,
+      enum: ["INDIVIDUAL", "ENTERPRISE"],
+      default: "INDIVIDUAL",
+    },
     // Green Profile (KYC)
     profile_company_name: String,
-    profile_tax_code: String,
+    profile_tax_code: {
+      type: String,
+      unique: true,
+    },
     profile_address: String,
     profile_location: {
       type: {

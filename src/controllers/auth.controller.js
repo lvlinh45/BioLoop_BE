@@ -5,14 +5,29 @@ import User from "../models/user.model.js";
 // @route   POST /api/v1/auth/register
 // @access  Public
 export const register = asyncHandler(async (req, res, next) => {
-  const { name, email, password, role } = req.body;
+  const { 
+    name, 
+    email, 
+    phone,
+    password, 
+    role, 
+    entity_type, 
+    profile_company_name, 
+    profile_tax_code,
+    profile_address
+  } = req.body;
 
   // Create user
   const user = await User.create({
     name,
     email,
+    phone,
     password,
     role,
+    entity_type,
+    profile_company_name,
+    profile_tax_code,
+    profile_address,
   });
 
   sendTokenResponse(user, 200, res);
@@ -51,6 +66,75 @@ export const login = asyncHandler(async (req, res, next) => {
 // @access  Private
 export const getMe = asyncHandler(async (req, res, next) => {
   const user = await User.findById(req.user.id);
+
+  res.status(200).json({
+    success: true,
+    data: user,
+  });
+});
+
+// @desc    Update user details
+// @route   PUT /api/v1/auth/updatedetails
+// @access  Private
+export const updateDetails = asyncHandler(async (req, res, next) => {
+  const fieldsToUpdate = {
+    name: req.body.name,
+    phone: req.body.phone,
+    profile_company_name: req.body.profile_company_name,
+    profile_tax_code: req.body.profile_tax_code,
+    profile_address: req.body.profile_address,
+    profile_location: req.body.profile_location, // Mongodb GeoJSON format: { type: 'Point', coordinates: [lng, lat] }
+  };
+
+  // Remove undefined fields
+  Object.keys(fieldsToUpdate).forEach(
+    (key) => fieldsToUpdate[key] === undefined && delete fieldsToUpdate[key]
+  );
+
+  const user = await User.findByIdAndUpdate(req.user.id, fieldsToUpdate, {
+    new: true,
+    runValidators: true,
+  });
+
+  res.status(200).json({
+    success: true,
+    data: user,
+  });
+});
+
+// @desc    Update password
+// @route   PUT /api/v1/auth/updatepassword
+// @access  Private
+export const updatePassword = asyncHandler(async (req, res, next) => {
+  const user = await User.findById(req.user.id).select("+password");
+
+  // Check current password
+  if (!(await user.matchPassword(req.body.currentPassword))) {
+    return res.status(401).json({ success: false, message: "Current password is incorrect" });
+  }
+
+  user.password = req.body.newPassword;
+  await user.save();
+
+  sendTokenResponse(user, 200, res);
+});
+
+// @desc    Verify user (Admin Only)
+// @route   PUT /api/v1/auth/verify/:id
+// @access  Private/Admin
+export const verifyUser = asyncHandler(async (req, res, next) => {
+  const user = await User.findByIdAndUpdate(
+    req.params.id,
+    { is_verified: true },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
 
   res.status(200).json({
     success: true,
