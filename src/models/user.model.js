@@ -83,7 +83,6 @@ const UserSchema = new mongoose.Schema(
         index: "2dsphere",
       },
     },
-
     total_transactions: {
       type: Number,
       default: 0,

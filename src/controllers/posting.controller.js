@@ -1,5 +1,6 @@
 import asyncHandler from "express-async-handler";
 import Posting from "../models/posting.model.js";
+import { ROLES } from "../constants/roles.js";
 
 export const getPostings = asyncHandler(async (req, res) => {
   const postings = await Posting.find().populate("seller", "name email").populate("category", "name");
@@ -28,7 +29,7 @@ export const updatePosting = asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, message: "Posting not found" });
   }
 
-  if (posting.seller.toString() !== req.user.id && req.user.role !== "ADMIN") {
+  if (posting.seller.toString() !== req.user.id && req.user.role !== ROLES.ADMIN) {
     return res.status(401).json({ success: false, message: "Not authorized to update this posting" });
   }
 
@@ -47,7 +48,7 @@ export const deletePosting = asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, message: "Posting not found" });
   }
 
-  if (posting.seller.toString() !== req.user.id && req.user.role !== "ADMIN") {
+  if (posting.seller.toString() !== req.user.id && req.user.role !== ROLES.ADMIN) {
     return res.status(401).json({ success: false, message: "Not authorized to delete this posting" });
   }
 
