@@ -6,6 +6,7 @@ import {
   logout,
   updateDetails,
   updatePassword,
+  getUsers,
   verifyUser,
 } from "../controllers/auth.controller.js";
 import { protect, authorize } from "../middlewares/auth.middleware.js";
@@ -18,6 +19,7 @@ router.get("/me", protect, getMe);
 router.get("/logout", logout);
 router.put("/updatedetails", protect, updateDetails);
 router.put("/updatepassword", protect, updatePassword);
+router.get("/users", protect, authorize("ADMIN"), getUsers);
 router.put("/verify/:id", protect, authorize("ADMIN"), verifyUser);
 
 export default router;
