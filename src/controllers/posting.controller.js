@@ -1,10 +1,17 @@
 import asyncHandler from "express-async-handler";
 import Posting from "../models/posting.model.js";
 import { ROLES } from "../constants/roles.js";
+import { getPaginatedResults } from "../utils/pagination.js";
 
 export const getPostings = asyncHandler(async (req, res) => {
-  const postings = await Posting.find().populate("seller", "name email").populate("category", "name");
-  res.status(200).json({ success: true, count: postings.length, data: postings });
+  const paginatedResults = await getPaginatedResults(
+    Posting, 
+    {}, 
+    req.query, 
+    [{ path: "seller", select: "name email" }, { path: "category", select: "name" }]
+  );
+  
+  res.status(200).json({ success: true, ...paginatedResults });
 });
 
 export const getPosting = asyncHandler(async (req, res) => {

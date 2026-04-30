@@ -1,5 +1,6 @@
 import asyncHandler from "express-async-handler";
 import User from "../models/user.model.js";
+import { getPaginatedResults } from "../utils/pagination.js";
 
 export const register = asyncHandler(async (req, res, next) => {
   const { 
@@ -123,12 +124,29 @@ export const verifyUser = asyncHandler(async (req, res, next) => {
 });
 
 export const getUsers = asyncHandler(async (req, res, next) => {
-  const users = await User.find().sort("-createdAt");
+  // Search and Filter criteria
+  const query = {};
+
+  if (req.query.search) {
+    query.$or = [
+      { name: { $regex: req.query.search, $options: "i" } },
+      { email: { $regex: req.query.search, $options: "i" } },
+    ];
+  }
+
+  if (req.query.role) {
+    query.role = req.query.role;
+  }
+
+  if (req.query.is_verified) {
+    query.is_verified = req.query.is_verified === "true";
+  }
+
+  const paginatedResults = await getPaginatedResults(User, query, req.query);
 
   res.status(200).json({
     success: true,
-    count: users.length,
-    data: users,
+    ...paginatedResults,
   });
 });
 
