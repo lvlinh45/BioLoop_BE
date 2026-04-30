@@ -87,6 +87,8 @@ const UserSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    identity_card_url: String,
+    business_license_url: String,
     resetPasswordToken: String,
     resetPasswordExpire: Date,
   },

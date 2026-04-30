@@ -1,6 +1,7 @@
 import asyncHandler from "express-async-handler";
 import User from "../models/user.model.js";
 import { getPaginatedResults } from "../utils/pagination.js";
+import ErrorResponse from "../utils/errorResponse.js";
 
 export const register = asyncHandler(async (req, res, next) => {
   const { 
@@ -15,6 +16,19 @@ export const register = asyncHandler(async (req, res, next) => {
     profile_address
   } = req.body;
 
+  let identity_card_url = "";
+  let business_license_url = "";
+
+  // Handle identity card upload (Multer format)
+  if (req.files && req.files.identity_card && req.files.identity_card[0]) {
+    identity_card_url = `/uploads/${req.files.identity_card[0].filename}`;
+  }
+
+  // Handle business license upload (Multer format)
+  if (req.files && req.files.business_license && req.files.business_license[0]) {
+    business_license_url = `/uploads/${req.files.business_license[0].filename}`;
+  }
+
   const user = await User.create({
     name,
     email,
@@ -25,6 +39,8 @@ export const register = asyncHandler(async (req, res, next) => {
     profile_company_name,
     profile_tax_code,
     profile_address,
+    identity_card_url,
+    business_license_url
   });
 
   sendTokenResponse(user, 200, res);
@@ -151,6 +167,24 @@ export const getUsers = asyncHandler(async (req, res, next) => {
   res.status(200).json({
     success: true,
     ...paginatedResults,
+  });
+});
+
+export const getUser = asyncHandler(async (req, res, next) => {
+  console.log("Fetching User with ID:", req.params.id);
+  
+  const user = await User.findById(req.params.id);
+
+  if (!user) {
+    console.log("User NOT FOUND in Database for ID:", req.params.id);
+    return next(new ErrorResponse(`User not found with id of ${req.params.id}`, 404));
+  }
+
+  console.log("User FOUND:", user.name);
+
+  res.status(200).json({
+    success: true,
+    data: user,
   });
 });
 
