@@ -1,42 +1,47 @@
 import asyncHandler from "express-async-handler";
 import User from "../models/user.model.js";
 
-// @desc    Register user
-// @route   POST /api/v1/auth/register
-// @access  Public
 export const register = asyncHandler(async (req, res, next) => {
-  const { name, email, password, role } = req.body;
+  const { 
+    name, 
+    email, 
+    phone,
+    password, 
+    role, 
+    entity_type, 
+    profile_company_name, 
+    profile_tax_code,
+    profile_address
+  } = req.body;
 
-  // Create user
   const user = await User.create({
     name,
     email,
+    phone,
     password,
     role,
+    entity_type,
+    profile_company_name,
+    profile_tax_code,
+    profile_address,
   });
 
   sendTokenResponse(user, 200, res);
 });
 
-// @desc    Login user
-// @route   POST /api/v1/auth/login
-// @access  Public
 export const login = asyncHandler(async (req, res, next) => {
   const { email, password } = req.body;
 
-  // Validate email & password
   if (!email || !password) {
     return res.status(400).json({ success: false, message: "Please provide an email and password" });
   }
 
-  // Check for user
   const user = await User.findOne({ email }).select("+password");
 
   if (!user) {
     return res.status(401).json({ success: false, message: "Invalid credentials" });
   }
 
-  // Check if password matches
   const isMatch = await user.matchPassword(password);
 
   if (!isMatch) {
@@ -46,11 +51,8 @@ export const login = asyncHandler(async (req, res, next) => {
   sendTokenResponse(user, 200, res);
 });
 
-// @desc    Get current logged in user
-// @route   GET /api/v1/auth/me
-// @access  Private
 export const getMe = asyncHandler(async (req, res, next) => {
-  const user = await User.findById(req.user.id);
+  const user = await User.findById(req.user._id);
 
   res.status(200).json({
     success: true,
@@ -58,9 +60,78 @@ export const getMe = asyncHandler(async (req, res, next) => {
   });
 });
 
-// @desc    Log user out / clear cookie
-// @route   GET /api/v1/auth/logout
-// @access  Private
+export const updateDetails = asyncHandler(async (req, res, next) => {
+  const fieldsToUpdate = {
+    name: req.body.name,
+    phone: req.body.phone,
+    profile_company_name: req.body.profile_company_name,
+    profile_tax_code: req.body.profile_tax_code,
+    profile_address: req.body.profile_address,
+    profile_bio: req.body.profile_bio,
+    main_products: req.body.main_products,
+    monthly_capacity: req.body.monthly_capacity,
+    unit: req.body.unit,
+    profile_location: req.body.profile_location,
+  };
+
+  Object.keys(fieldsToUpdate).forEach(
+    (key) => fieldsToUpdate[key] === undefined && delete fieldsToUpdate[key]
+  );
+
+  const user = await User.findByIdAndUpdate(req.user.id, fieldsToUpdate, {
+    new: true,
+    runValidators: true,
+  });
+
+  res.status(200).json({
+    success: true,
+    data: user,
+  });
+});
+
+export const updatePassword = asyncHandler(async (req, res, next) => {
+  const user = await User.findById(req.user.id).select("+password");
+
+  if (!(await user.matchPassword(req.body.currentPassword))) {
+    return res.status(401).json({ success: false, message: "Current password is incorrect" });
+  }
+
+  user.password = req.body.newPassword;
+  await user.save();
+
+  sendTokenResponse(user, 200, res);
+});
+
+export const verifyUser = asyncHandler(async (req, res, next) => {
+  const user = await User.findByIdAndUpdate(
+    req.params.id,
+    { is_verified: true },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    data: user,
+  });
+});
+
+export const getUsers = asyncHandler(async (req, res, next) => {
+  const users = await User.find().sort("-createdAt");
+
+  res.status(200).json({
+    success: true,
+    count: users.length,
+    data: users,
+  });
+});
+
 export const logout = asyncHandler(async (req, res, next) => {
   res.cookie("token", "none", {
     expires: new Date(Date.now() + 10 * 1000),
@@ -73,9 +144,7 @@ export const logout = asyncHandler(async (req, res, next) => {
   });
 });
 
-// Get token from model, create cookie and send response
 const sendTokenResponse = (user, statusCode, res) => {
-  // Create token
   const token = user.getSignedJwtToken();
 
   const options = {
@@ -92,5 +161,6 @@ const sendTokenResponse = (user, statusCode, res) => {
   res.status(statusCode).cookie("token", token, options).json({
     success: true,
     token,
+    data: user
   });
 };

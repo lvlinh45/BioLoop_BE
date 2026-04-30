@@ -19,6 +19,7 @@ const UserSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
+      required: [true, "Please add a phone number"],
       unique: true,
     },
     password: {
@@ -36,10 +37,41 @@ const UserSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    // Green Profile (KYC)
+    entity_type: {
+      type: String,
+      enum: ["INDIVIDUAL", "ENTERPRISE"],
+      default: "INDIVIDUAL",
+    },
     profile_company_name: String,
-    profile_tax_code: String,
+    profile_tax_code: {
+      type: String,
+      unique: true,
+    },
     profile_address: String,
+    profile_bio: String,
+    main_products: [String],
+    monthly_capacity: {
+      type: Number,
+      default: 0,
+    },
+    unit: {
+      type: String,
+      default: "ton",
+    },
+    credit_score: {
+      type: Number,
+      default: 100,
+    },
+    rating_average: {
+      type: Number,
+      default: 0,
+      min: [0, "Rating must be at least 0"],
+      max: [5, "Rating must can not be more than 5"],
+    },
+    rating_count: {
+      type: Number,
+      default: 0,
+    },
     profile_location: {
       type: {
         type: String,
@@ -50,11 +82,6 @@ const UserSchema = new mongoose.Schema(
         type: [Number],
         index: "2dsphere",
       },
-    },
-    // Trust Metrics
-    credit_score: {
-      type: Number,
-      default: 5.0,
     },
     total_transactions: {
       type: Number,
@@ -68,7 +95,6 @@ const UserSchema = new mongoose.Schema(
   }
 );
 
-// Encrypt password using bcrypt
 UserSchema.pre("save", async function (next) {
   if (!this.isModified("password")) {
     next();
@@ -78,14 +104,12 @@ UserSchema.pre("save", async function (next) {
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Sign JWT and return
 UserSchema.methods.getSignedJwtToken = function () {
   return jwt.sign({ id: this._id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE,
   });
 };
 
-// Match user entered password to hashed password in database
 UserSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
