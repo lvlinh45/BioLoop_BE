@@ -8,10 +8,11 @@ services:
     container_name: bioloop_api
     restart: always
     ports:
-      - "${PORT:-5000}:5000"
+      - "${PORT:-9000}:9000"
     env_file:
       - .env
     environment:
+      - PORT=9000
       - MONGODB_CONNECTION=mongodb://mongodb:27017/bioloop
       - NODE_ENV=production
     depends_on:

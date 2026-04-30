@@ -31,9 +31,9 @@ RUN chown -R bioloop:bioloop /app
 
 USER bioloop
 
-EXPOSE 5000
+EXPOSE 9000
 
 HEALTHCHECK --interval=30s --timeout=3s \
-  CMD wget --quiet --tries=1 --spider http://localhost:5000/health || exit 1
+  CMD wget --quiet --tries=1 --spider http://localhost:9000/health || exit 1
 
 CMD ["npm", "start"]
