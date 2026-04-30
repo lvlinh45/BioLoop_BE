@@ -127,20 +127,24 @@ export const getUsers = asyncHandler(async (req, res, next) => {
   // Search and Filter criteria
   const query = {};
 
-  if (req.query.search) {
+  console.log("Original Query Params:", req.query);
+
+  if (req.query.search && req.query.search.trim() !== "") {
     query.$or = [
-      { name: { $regex: req.query.search, $options: "i" } },
-      { email: { $regex: req.query.search, $options: "i" } },
+      { name: { $regex: req.query.search.trim(), $options: "i" } },
+      { email: { $regex: req.query.search.trim(), $options: "i" } },
     ];
   }
 
-  if (req.query.role) {
+  if (req.query.role && req.query.role !== "") {
     query.role = req.query.role;
   }
 
-  if (req.query.is_verified) {
+  if (req.query.is_verified !== undefined && req.query.is_verified !== "") {
     query.is_verified = req.query.is_verified === "true";
   }
+
+  console.log("Final MongoDB Query:", query);
 
   const paginatedResults = await getPaginatedResults(User, query, req.query);
 
