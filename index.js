@@ -6,6 +6,8 @@ import morgan from "morgan";
 import mongoSanitize from "express-mongo-sanitize";
 import hpp from "hpp";
 import cookieParser from "cookie-parser";
+import path from "path";
+import { fileURLToPath } from "url";
 
 import connectDB from "./src/config/db.js";
 import { errorHandler } from "./src/middlewares/error.middleware.js";
@@ -30,6 +32,9 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 // Cookie parser
 app.use(cookieParser());
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 // Dev logging middleware
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
@@ -47,6 +52,7 @@ app.use(cors({
 // Static folders
 app.use(express.static("public"));
 app.use("/images", express.static("images"));
+app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
 
 // Mount routes
 app.use("/api/v1", routes);
