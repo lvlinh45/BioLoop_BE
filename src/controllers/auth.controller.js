@@ -13,7 +13,11 @@ export const register = asyncHandler(async (req, res, next) => {
     entity_type, 
     profile_company_name, 
     profile_tax_code,
-    profile_address
+    profile_address,
+    profile_bio,
+    main_products,
+    monthly_capacity,
+    unit
   } = req.body;
 
   let identity_card_url = "";
@@ -29,6 +33,16 @@ export const register = asyncHandler(async (req, res, next) => {
     business_license_url = `/uploads/${req.files.business_license[0].filename}`;
   }
 
+  // Parse main_products nếu gửi dưới dạng JSON string từ FormData
+  let parsedProducts = [];
+  if (main_products) {
+    try {
+      parsedProducts = typeof main_products === "string" ? JSON.parse(main_products) : main_products;
+    } catch {
+      parsedProducts = Array.isArray(main_products) ? main_products : [main_products];
+    }
+  }
+
   const user = await User.create({
     name,
     email,
@@ -39,6 +53,10 @@ export const register = asyncHandler(async (req, res, next) => {
     profile_company_name,
     profile_tax_code,
     profile_address,
+    profile_bio,
+    main_products: parsedProducts,
+    monthly_capacity: monthly_capacity ? Number(monthly_capacity) : 0,
+    unit: unit || "ton",
     identity_card_url,
     business_license_url
   });
