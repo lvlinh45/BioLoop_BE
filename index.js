@@ -45,7 +45,7 @@ app.use(helmet());
 app.use(mongoSanitize());
 app.use(hpp());
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || "*",
+  origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true,
   credentials: true
 }));
 
