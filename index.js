@@ -8,7 +8,6 @@ import hpp from "hpp";
 import cookieParser from "cookie-parser";
 import path from "path";
 import { fileURLToPath } from "url";
-
 import connectDB from "./src/config/db.js";
 import { errorHandler } from "./src/middlewares/error.middleware.js";
 import { setupSwagger } from "./src/config/swagger.js";
@@ -40,14 +39,17 @@ if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
 
-// Security Middlewares
-app.use(helmet());
-app.use(mongoSanitize());
-app.use(hpp());
 app.use(cors({
   origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true,
   credentials: true
 }));
+
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  crossOriginOpenerPolicy: { policy: "unsafe-none" },
+}));
+app.use(mongoSanitize());
+app.use(hpp());
 
 // Static folders
 app.use(express.static("public"));

@@ -1,7 +1,12 @@
 import mongoose from "mongoose";
+import { generateId } from "../utils/generateId.js";
 
 const CategorySchema = new mongoose.Schema(
   {
+    _id: {
+      type: String,
+      default: generateId,
+    },
     name: {
       type: String,
       required: [true, "Please add a category name"],

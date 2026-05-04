@@ -1,14 +1,19 @@
 import mongoose from "mongoose";
+import { generateId } from "../utils/generateId.js";
 
 const PostingSchema = new mongoose.Schema(
   {
+    _id: {
+      type: String,
+      default: generateId,
+    },
     seller: {
-      type: mongoose.Schema.ObjectId,
+      type: String,
       ref: "User",
       required: true,
     },
     category: {
-      type: mongoose.Schema.ObjectId,
+      type: String,
       ref: "Category",
       required: true,
     },
