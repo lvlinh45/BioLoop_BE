@@ -74,13 +74,13 @@ export const login = asyncHandler(async (req, res, next) => {
   const user = await User.findOne({ email }).select("+password");
 
   if (!user) {
-    return res.status(401).json({ success: false, message: "Invalid credentials" });
+    return res.status(401).json({ success: false, message: "Tài khoản không tồn tại" });
   }
 
   const isMatch = await user.matchPassword(password);
 
   if (!isMatch) {
-    return res.status(401).json({ success: false, message: "Invalid credentials" });
+    return res.status(401).json({ success: false, message: "Mật khẩu không chính xác" });
   }
 
   sendTokenResponse(user, 200, res);

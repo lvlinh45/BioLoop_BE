@@ -1,9 +1,14 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { generateId } from "../utils/generateId.js";
 
 const UserSchema = new mongoose.Schema(
   {
+    _id: {
+      type: String,
+      default: generateId,
+    },
     name: {
       type: String,
       required: [true, "Please add a name"],
@@ -46,6 +51,7 @@ const UserSchema = new mongoose.Schema(
     profile_tax_code: {
       type: String,
       unique: true,
+      sparse: true,
     },
     profile_address: String,
     profile_bio: String,

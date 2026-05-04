@@ -1,14 +1,19 @@
 import mongoose from "mongoose";
+import { generateId } from "../utils/generateId.js";
 
 const DisputeSchema = new mongoose.Schema(
   {
+    _id: {
+      type: String,
+      default: generateId,
+    },
     order: {
-      type: mongoose.Schema.ObjectId,
+      type: String,
       ref: "Order",
       required: true,
     },
     reporter: {
-      type: mongoose.Schema.ObjectId,
+      type: String,
       ref: "User",
       required: true,
     },

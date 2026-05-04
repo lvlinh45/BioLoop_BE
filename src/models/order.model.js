@@ -1,19 +1,24 @@
 import mongoose from "mongoose";
+import { generateId } from "../utils/generateId.js";
 
 const OrderSchema = new mongoose.Schema(
   {
+    _id: {
+      type: String,
+      default: generateId,
+    },
     posting: {
-      type: mongoose.Schema.ObjectId,
+      type: String,
       ref: "Posting",
       required: true,
     },
     buyer: {
-      type: mongoose.Schema.ObjectId,
+      type: String,
       ref: "User",
       required: true,
     },
     seller: {
-      type: mongoose.Schema.ObjectId,
+      type: String,
       ref: "User",
       required: true,
     },
