@@ -9,6 +9,7 @@ import {
   getUsers,
   getUser,
   verifyUser,
+  getDashboardStats,
 } from "../controllers/auth.controller.js";
 import { protect, authorize } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/upload.middleware.js";
@@ -30,7 +31,8 @@ router.get("/logout", logout);
 router.put("/updatedetails", protect, updateDetails);
 router.put("/updatepassword", protect, updatePassword);
 router.get("/users", protect, authorize("ADMIN"), getUsers);
-router.get("/users/:id", protect, authorize("ADMIN"), getUser);
+router.get("/users/:id", protect, getUser);
 router.put("/verify/:id", protect, authorize("ADMIN"), verifyUser);
+router.get("/dashboard-stats", protect, authorize("ADMIN"), getDashboardStats);
 
 export default router;

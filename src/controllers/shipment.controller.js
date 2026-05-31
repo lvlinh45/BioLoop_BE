@@ -1,13 +1,20 @@
 import asyncHandler from "express-async-handler";
 import Shipment from "../models/shipment.model.js";
 
+import { getPaginatedResults } from "../utils/pagination.js";
+
 export const getShipments = asyncHandler(async (req, res) => {
-  const shipments = await Shipment.find()
-    .populate("order")
-    .populate("carrier", "name phone")
-    .lean();
+  const result = await getPaginatedResults(
+    Shipment,
+    {},
+    req.query,
+    [
+      { path: "order" },
+      { path: "carrier", select: "name phone" }
+    ]
+  );
     
-  res.status(200).json({ success: true, count: shipments.length, data: shipments });
+  res.status(200).json({ success: true, count: result.data.length, ...result });
 });
 
 export const updateShipmentStatus = asyncHandler(async (req, res) => {
