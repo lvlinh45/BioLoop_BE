@@ -1,5 +1,7 @@
 import asyncHandler from "express-async-handler";
 import User from "../models/user.model.js";
+import Posting from "../models/posting.model.js";
+import Order from "../models/order.model.js";
 import { getPaginatedResults } from "../utils/pagination.js";
 import ErrorResponse from "../utils/errorResponse.js";
 
@@ -215,6 +217,48 @@ export const logout = asyncHandler(async (req, res, next) => {
   res.status(200).json({
     success: true,
     data: {},
+  });
+});
+
+export const getDashboardStats = asyncHandler(async (req, res) => {
+  const [
+    totalUsers,
+    usersByRole,
+    totalPostings,
+    activePostings,
+    totalOrders,
+    ordersByStatus,
+    revenueResult,
+    recentUsers,
+    unverifiedUsers,
+  ] = await Promise.all([
+    User.countDocuments(),
+    User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
+    Posting.countDocuments(),
+    Posting.countDocuments({ status: "ACTIVE" }),
+    Order.countDocuments(),
+    Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+    Order.aggregate([
+      { $match: { status: "COMPLETED" } },
+      { $group: { _id: null, total: { $sum: "$total_amount" } } },
+    ]),
+    User.find().sort("-createdAt").limit(5).select("name email role createdAt is_verified"),
+    User.countDocuments({ is_verified: false }),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    data: {
+      totalUsers,
+      usersByRole: usersByRole.reduce((acc, r) => { acc[r._id] = r.count; return acc; }, {}),
+      totalPostings,
+      activePostings,
+      totalOrders,
+      ordersByStatus: ordersByStatus.reduce((acc, o) => { acc[o._id] = o.count; return acc; }, {}),
+      totalRevenue: revenueResult[0]?.total || 0,
+      recentUsers,
+      unverifiedUsers,
+    },
   });
 });
 

@@ -12,6 +12,7 @@ import connectDB from "./src/config/db.js";
 import { errorHandler } from "./src/middlewares/error.middleware.js";
 import { setupSwagger } from "./src/config/swagger.js";
 import routes from "./src/routes/index.js";
+import { setupSocket } from "./src/config/socket.js";
 
 // Load env vars
 dotenv.config();
@@ -67,6 +68,9 @@ const PORT = process.env.PORT || 5000;
 const server = app.listen(PORT, () => {
   console.log(`🚀 Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
 });
+
+// Setup Socket.io
+setupSocket(server);
 
 // Handle unhandled promise rejections
 process.on("unhandledRejection", (err, promise) => {

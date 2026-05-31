@@ -26,6 +26,18 @@ const OrderSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    offer_price: {
+      type: Number,
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+    },
+    notes: {
+      type: String,
+      default: "",
+    },
     escrow_status: {
       type: String,
       enum: ["PENDING", "HELD", "RELEASED", "REFUNDED"],
