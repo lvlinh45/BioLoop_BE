@@ -6,7 +6,7 @@ import Notification from "../models/notification.model.js";
 // @access  Private
 export const getNotifications = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page, 10) || 1;
-  const limit = parseInt(req.query.limit, 10) || 20;
+  const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
   const skip = (page - 1) * limit;
 
   const query = { recipient: req.user.id };

@@ -57,8 +57,10 @@ app.use(express.static("public"));
 app.use("/images", express.static("images"));
 app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
 
-// Mount routes
-app.use("/api/v1", routes);
+import { rateLimiter } from "./src/middlewares/rateLimit.middleware.js";
+
+// Mount routes with rate limit protection
+app.use("/api/v1", rateLimiter, routes);
 
 // Error handler middleware
 app.use(errorHandler);
